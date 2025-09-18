@@ -1,0 +1,296 @@
+<div class="driver-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>Driver Management</h1>
+      <p>Manage and monitor all drivers in your fleet</p>
+      <div class="stats-summary">
+        <span class="stat-item">Total: {{ drivers.length }} drivers</span>
+        <span class="stat-item">Active: {{ getActiveDriversCount() }} drivers</span>
+        <span class="stat-item">Avg Rating: {{ getAverageRating() }}</span>
+        <span class="stat-item">Total Trips: {{ getTotalTrips() }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Navigation Dropdown -->
+      <app-navigation-dropdown 
+        currentPage="/drivers"
+        (addButtonClick)="onAddButtonClick()">
+      </app-navigation-dropdown>
+      
+      <!-- Add Driver Button -->
+      <button class="add-btn" (click)="openAddModal()">
+        <i class="fas fa-plus"></i>
+        Add New Driver
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Search drivers..." 
+        [(ngModel)]="searchTerm"
+        (input)="onSearchChange()">
+    </div>
+    
+    <div class="filter-controls">
+      <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="all">All Status</option>
+        <option value="active">Active Only</option>
+        <option value="inactive">Inactive Only</option>
+      </select>
+      
+      <select [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="name">Sort by Name</option>
+        <option value="email">Sort by Email</option>
+        <option value="rating">Sort by Rating</option>
+        <option value="trips">Sort by Trips</option>
+        <option value="joinDate">Sort by Join Date</option>
+      </select>
+      
+      <button class="sort-btn" (click)="toggleSortOrder()">
+        <i class="fas" [class.fa-sort-amount-up]="sortOrder === 'asc'" [class.fa-sort-amount-down]="sortOrder === 'desc'"></i>
+        {{ sortOrder === 'asc' ? 'Ascending' : 'Descending' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Drivers Table -->
+  <div class="table-container">
+    <table class="drivers-table">
+      <thead>
+        <tr>
+          <th>Driver</th>
+          <th>Contact</th>
+          <th>License</th>
+          <th>Status</th>
+          <th>Rating</th>
+          <th>Trips</th>
+          <th>Join Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let driver of filteredDrivers" class="driver-row" (click)="openDriverDetail(driver)" style="cursor: pointer;">
+          <td class="driver-info">
+            <div class="driver-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="driver-details">
+              <h4>{{ driver.firstName }} {{ driver.lastName }}</h4>
+              <p>ID: #{{ driver.id }}</p>
+            </div>
+          </td>
+          <td class="contact-info">
+            <p><i class="fas fa-envelope"></i> {{ driver.email }}</p>
+            <p><i class="fas fa-phone"></i> {{ driver.phoneNumber }}</p>
+          </td>
+          <td class="license-info">
+            <p><strong>{{ driver.licenseNumber }}</strong></p>
+            <p class="expiry-date">Expires: {{ driver.licenseExpiryDate }}</p>
+          </td>
+          <td>
+            <span class="status-badge" [class]="getStatusBadgeClass(driver.isActive)">
+              {{ getStatusText(driver.isActive) }}
+            </span>
+          </td>
+          <td class="rating-cell">
+            <div class="rating">
+              <span class="stars">{{ getRatingStars(driver.rating) }}</span>
+              <span class="rating-value">{{ driver.rating }}</span>
+            </div>
+          </td>
+          <td class="trips-cell">
+            <span class="trips-count">{{ driver.totalTrips }}</span>
+          </td>
+          <td class="join-date">
+            {{ driver.joinDate }}
+          </td>
+          <td class="actions" (click)="$event.stopPropagation()">
+            <button class="action-btn edit" (click)="openEditModal(driver)" title="Edit Driver">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button 
+              class="action-btn toggle" 
+              [class]="driver.isActive ? 'deactivate' : 'activate'"
+              (click)="toggleDriverStatus(driver)" 
+              [title]="driver.isActive ? 'Deactivate Driver' : 'Activate Driver'">
+              <i class="fas" [class.fa-user-times]="driver.isActive" [class.fa-user-check]="!driver.isActive"></i>
+            </button>
+            <button class="action-btn delete" (click)="openDeleteModal(driver)" title="Delete Driver">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="filteredDrivers.length === 0" class="no-data">
+      <i class="fas fa-search"></i>
+      <h3>No drivers found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+    </div>
+  </div>
+
+  <!-- Add Driver Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Driver</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="driver-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input type="text" [(ngModel)]="newDriver.firstName" name="firstName" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input type="text" [(ngModel)]="newDriver.lastName" name="lastName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" [(ngModel)]="newDriver.email" name="email" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" [(ngModel)]="newDriver.phoneNumber" name="phoneNumber">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>License Number</label>
+              <input type="text" [(ngModel)]="newDriver.licenseNumber" name="licenseNumber">
+            </div>
+            <div class="form-group">
+              <label>License Expiry Date</label>
+              <input type="date" [(ngModel)]="newDriver.licenseExpiryDate" name="licenseExpiryDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Join Date</label>
+              <input type="date" [(ngModel)]="newDriver.joinDate" name="joinDate">
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="newDriver.isActive" name="isActive">
+                <span class="checkmark"></span>
+                Active Driver
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-primary" (click)="addDriver()">Add Driver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Driver Modal -->
+  <div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Driver</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="driver-form" *ngIf="selectedDriver">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name *</label>
+              <input type="text" [(ngModel)]="selectedDriver.firstName" name="firstName" required>
+            </div>
+            <div class="form-group">
+              <label>Last Name *</label>
+              <input type="text" [(ngModel)]="selectedDriver.lastName" name="lastName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" [(ngModel)]="selectedDriver.email" name="email" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" [(ngModel)]="selectedDriver.phoneNumber" name="phoneNumber">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>License Number</label>
+              <input type="text" [(ngModel)]="selectedDriver.licenseNumber" name="licenseNumber">
+            </div>
+            <div class="form-group">
+              <label>License Expiry Date</label>
+              <input type="date" [(ngModel)]="selectedDriver.licenseExpiryDate" name="licenseExpiryDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Join Date</label>
+              <input type="date" [(ngModel)]="selectedDriver.joinDate" name="joinDate">
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="selectedDriver.isActive" name="isActive">
+                <span class="checkmark"></span>
+                Active Driver
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-primary" (click)="updateDriver()">Update Driver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModals()">
+    <div class="modal delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delete Driver</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Are you sure you want to delete <strong>{{ selectedDriver?.firstName }} {{ selectedDriver?.lastName }}</strong>?</p>
+          <p class="warning-text">This action cannot be undone and will permanently remove all driver data.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-danger" (click)="deleteDriver()">Delete Driver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Driver Detail Modal -->
+  <app-driver-detail 
+    *ngIf="showDriverDetail && selectedDriver"
+    [driver]="selectedDriver"
+    (close)="closeModals()"
+    (edit)="openEditModal($event)"
+    (statusToggle)="toggleDriverStatus($event)">
+  </app-driver-detail>
+</div>

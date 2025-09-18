@@ -1,0 +1,274 @@
+<!-- Contact Page -->
+<div class="contact-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo" (click)="goToHome()">
+          <h1>DriveU</h1>
+          <span>Your Reliable Ride Partner</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="/contact" class="nav-link active">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Get in Touch</h1>
+        <p>We're here to help and answer any question you might have. We look forward to hearing from you!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Information Section -->
+  <section class="contact-info-section">
+    <div class="container">
+      <div class="contact-grid">
+        <!-- Contact Details -->
+        <div class="contact-details">
+          <h2>Contact Information</h2>
+          <p>Feel free to reach out to us through any of the following channels:</p>
+          
+          <div class="contact-items">
+            <div class="contact-item">
+              <div class="contact-icon">📞</div>
+              <div class="contact-content">
+                <h3>Phone</h3>
+                <p>+91 9876543210</p>
+                <p>+91 8765432109</p>
+                <span class="contact-note">Available 24/7 for emergencies</span>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon">✉️</div>
+              <div class="contact-content">
+                <h3>Email</h3>
+                <p>support@driveu.in</p>
+                <p>info@driveu.in</p>
+                <span class="contact-note">We respond within 2 hours</span>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              <div class="contact-content">
+                <h3>Office Address</h3>
+                <p>DriveU Technologies Pvt Ltd</p>
+                <p>123 Tech Park, Sector 5</p>
+                <p>Bangalore, Karnataka 560001</p>
+                <span class="contact-note">Visit us Monday to Friday, 9 AM - 6 PM</span>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon">🌐</div>
+              <div class="contact-content">
+                <h3>Website</h3>
+                <p>www.driveu.in</p>
+                <p>www.driveu.com</p>
+                <span class="contact-note">Book rides online anytime</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="contact-form-section">
+          <h2>Send us a Message</h2>
+          <p>Have a question or feedback? We'd love to hear from you.</p>
+          
+          <form class="contact-form" (ngSubmit)="onSubmit()" *ngIf="!isSubmitted">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input 
+                  type="text" 
+                  id="name"
+                  [(ngModel)]="contactForm.name" 
+                  name="name"
+                  placeholder="Enter your full name"
+                  class="form-input"
+                  required>
+              </div>
+              <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input 
+                  type="email" 
+                  id="email"
+                  [(ngModel)]="contactForm.email" 
+                  name="email"
+                  placeholder="Enter your email"
+                  class="form-input"
+                  required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input 
+                  type="tel" 
+                  id="phone"
+                  [(ngModel)]="contactForm.phone" 
+                  name="phone"
+                  placeholder="Enter your phone number"
+                  class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="subject">Subject</label>
+                <select 
+                  id="subject"
+                  [(ngModel)]="contactForm.subject" 
+                  name="subject"
+                  class="form-input">
+                  <option value="">Select a subject</option>
+                  <option value="general">General Inquiry</option>
+                  <option value="support">Technical Support</option>
+                  <option value="booking">Booking Issue</option>
+                  <option value="driver">Driver Related</option>
+                  <option value="payment">Payment Issue</option>
+                  <option value="feedback">Feedback</option>
+                  <option value="partnership">Partnership</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message *</label>
+              <textarea 
+                id="message"
+                [(ngModel)]="contactForm.message" 
+                name="message"
+                placeholder="Tell us how we can help you..."
+                class="form-textarea"
+                rows="5"
+                required></textarea>
+            </div>
+
+            <button 
+              type="submit" 
+              class="submit-btn"
+              [disabled]="isLoading">
+              <span *ngIf="isLoading" class="loading-spinner"></span>
+              {{ isLoading ? 'Sending...' : 'Send Message' }}
+            </button>
+          </form>
+
+          <!-- Success Message -->
+          <div class="success-message" *ngIf="isSubmitted">
+            <div class="success-icon">✅</div>
+            <h3>Message Sent Successfully!</h3>
+            <p>Thank you for contacting us. We'll get back to you within 2 hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section class="about-section">
+    <div class="container">
+      <div class="about-content">
+        <h2>About DriveU</h2>
+        <p>DriveU is India's leading ride-sharing platform, committed to providing safe, reliable, and affordable transportation solutions. Since our inception, we have been dedicated to connecting passengers with verified drivers and ensuring a seamless travel experience.</p>
+        
+        <div class="about-stats">
+          <div class="stat-item">
+            <div class="stat-number">50+</div>
+            <div class="stat-label">Cities</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">10,000+</div>
+            <div class="stat-label">Drivers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">1M+</div>
+            <div class="stat-label">Happy Customers</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Support</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq-section">
+    <div class="container">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>How do I book a ride?</h3>
+          <p>Simply open our app or website, enter your pickup and destination, select your preferred vehicle type, and confirm your booking.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What payment methods do you accept?</h3>
+          <p>We accept cash, credit/debit cards, UPI, net banking, and digital wallets like Paytm, PhonePe, and Google Pay.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How can I track my ride?</h3>
+          <p>Once your ride is confirmed, you can track your driver's location in real-time through our app or website.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What if I need to cancel my ride?</h3>
+          <p>You can cancel your ride up to 2 minutes after booking without any charges. Cancellation fees may apply after that.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I become a driver?</h3>
+          <p>Visit our driver registration page, complete the verification process, and start earning with DriveU.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is DriveU available in my city?</h3>
+          <p>DriveU is currently available in 50+ cities across India. Check our app or website to see if we serve your area.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>DriveU</h3>
+          <p>Your reliable ride partner for safe and affordable transportation.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Services</h4>
+          <ul>
+            <li>Book a Ride</li>
+            <li>Hire a Driver</li>
+            <li>Corporate Solutions</li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact Info</h4>
+          <p>📞 +91 9876543210</p>
+          <p>✉️ support@driveu.in</p>
+          <p>📍 Available in 50+ cities</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 DriveU. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

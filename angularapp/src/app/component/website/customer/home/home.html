@@ -1,0 +1,156 @@
+<!-- Customer Home Page - Professional Design -->
+<div class="customer-home">
+  <!-- Header -->
+  <header class="header" [class.hidden]="!isHeaderVisible">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>DriveU</h1>
+          <span>Your Reliable Ride Partner</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="#home" class="nav-link active">Home</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1>Book Your Ride in Seconds</h1>
+          <p>Safe, reliable, and affordable rides at your fingertips. Choose from auto, bike, car, or SUV.</p>
+          
+          <!-- Service Type Selection -->
+          <div class="service-selection">
+            <h3>Choose Your Service</h3>
+            <div class="service-options">
+              <button 
+                *ngFor="let service of serviceTypes" 
+                class="service-btn"
+                [class.active]="selectedServiceType === service.id"
+                [attr.data-service]="service.id"
+                (click)="onServiceSelect(service.id)">
+                <span class="service-icon">{{ service.icon }}</span>
+                <div class="service-info">
+                  <span class="service-name">{{ service.name }}</span>
+                  <span class="service-desc">{{ service.description }}</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Book Buttons (for ride service) -->
+          <div class="quick-book" *ngIf="selectedServiceType === 'ride'">
+            <h3>Quick Book Ride</h3>
+            <div class="vehicle-options">
+              <button 
+                *ngFor="let vehicle of vehicleTypes" 
+                class="vehicle-btn"
+                [class.active]="selectedVehicleType === vehicle.id"
+                (click)="onQuickBook(vehicle.id)">
+                <span class="vehicle-icon">{{ vehicle.icon }}</span>
+                <span class="vehicle-name">{{ vehicle.name }}</span>
+                <span class="vehicle-fare">₹{{ vehicle.baseFare }}+</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Continue Button -->
+          <div class="continue-section" *ngIf="selectedServiceType === 'ride'">
+            <button class="continue-btn" (click)="navigateToBooking()">
+              <span class="btn-icon">➡️</span>
+              Continue to Booking Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why Choose DriveU?</h2>
+        <p>We provide the best ride-sharing experience with safety and reliability</p>
+      </div>
+      
+      <div class="features-grid">
+        <div *ngFor="let feature of features" class="feature-card">
+          <div class="feature-icon">{{ feature.icon }}</div>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-header">
+        <h2>What Our Customers Say</h2>
+        <p>Real reviews from satisfied customers</p>
+      </div>
+      
+      <div class="testimonials-grid">
+        <div *ngFor="let testimonial of testimonials" class="testimonial-card">
+          <div class="testimonial-header">
+            <div class="customer-info">
+              <h4>{{ testimonial.name }}</h4>
+              <span class="location">{{ testimonial.location }}</span>
+            </div>
+            <div class="rating">
+              <span *ngFor="let star of [1,2,3,4,5]" class="star" [class.filled]="star <= testimonial.rating">⭐</span>
+            </div>
+          </div>
+          <p class="testimonial-text">"{{ testimonial.comment }}"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>DriveU</h3>
+          <p>Your reliable ride partner for safe and affordable transportation.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#help">Help Center</a></li>
+            <li><a href="#privacy">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Services</h4>
+          <ul>
+            <li><a href="#auto">Auto Rickshaw</a></li>
+            <li><a href="#bike">Bike Taxi</a></li>
+            <li><a href="#car">Car</a></li>
+            <li><a href="#suv">SUV</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Contact Info</h4>
+          <p>📞 +91 9876543210</p>
+          <p>✉️ support@driveu.in</p>
+          <p>📍 Available in 50+ cities</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 DriveU. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

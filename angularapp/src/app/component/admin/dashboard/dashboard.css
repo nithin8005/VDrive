@@ -1,0 +1,687 @@
+/* Dashboard Styles - Minimalist Design */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f8fafc;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.sidebar-header p {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 16px 24px;
+  color: white;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.15);
+  border-left-color: white;
+}
+
+.nav-item i {
+  width: 20px;
+  margin-right: 12px;
+  font-size: 1.1rem;
+}
+
+.nav-item span {
+  font-weight: 500;
+}
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logout-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.logout-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  margin-left: 280px;
+  padding: 24px;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Content transition effects */
+.main-content > div {
+  transition: all 0.3s ease-in-out;
+}
+
+.main-content > div:not(.embedded-component) {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.content-header {
+  margin-bottom: 32px;
+}
+
+.content-header h1 {
+  margin: 0 0 8px 0;
+  color: #1a202c;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.content-header p {
+  margin: 0 0 24px 0;
+  color: #4a5568;
+  font-size: 1.1rem;
+}
+
+/* Statistics as Plain Text */
+.stats-text {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 32px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.stats-row:last-child {
+  margin-bottom: 0;
+}
+
+.stats-row span {
+  color: #374151;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.stats-row strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+
+/* Content Grid */
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.content-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f9fafb;
+}
+
+.card-header h3 {
+  margin: 0;
+  color: #374151;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.view-all-btn {
+  background: none;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.view-all-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.card-content {
+  padding: 24px;
+}
+
+/* Driver List */
+.driver-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.driver-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.driver-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.driver-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+}
+
+.driver-details h4 {
+  margin: 0 0 4px 0;
+  color: #111827;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.driver-details p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.driver-revenue {
+  font-weight: 600;
+  color: #059669;
+  font-size: 0.9rem;
+}
+
+/* Trip List */
+.trip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trip-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.trip-info {
+  flex: 1;
+}
+
+.trip-id {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.trip-details p {
+  margin: 0 0 4px 0;
+  color: #111827;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.trip-date {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.trip-status {
+  text-align: right;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.status-completed {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.status-progress {
+  background: #fef3c7;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+
+.status-pending {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.trip-amount {
+  font-weight: 600;
+  color: #059669;
+  font-size: 0.85rem;
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.action-btn {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  color: #374151;
+}
+
+.action-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn i {
+  font-size: 1.3rem;
+  color: #6b7280;
+}
+
+.action-btn span {
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+/* System Status */
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.status-item:last-child {
+  border-bottom: none;
+}
+
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.status-indicator.online {
+  background: #22c55e;
+}
+
+.status-indicator.warning {
+  background: #f59e0b;
+}
+
+.status-indicator.offline {
+  background: #ef4444;
+}
+
+.status-item span:first-of-type {
+  flex: 1;
+  color: #374151;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.status-value {
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Embedded Components */
+.embedded-component {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease-in-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.embedded-component ::ng-deep .driver-container,
+.embedded-component ::ng-deep .passenger-container,
+.embedded-component ::ng-deep .payment-container,
+.embedded-component ::ng-deep .vehicle-container,
+.embedded-component ::ng-deep .trip-container,
+.embedded-component ::ng-deep .rating-container {
+  padding: 16px;
+  background: transparent;
+  min-height: auto;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.embedded-component ::ng-deep .header {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.embedded-component ::ng-deep .header h1 {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+.embedded-component ::ng-deep .header p {
+  font-size: 0.9rem;
+}
+
+.embedded-component ::ng-deep .header-actions {
+  display: none; /* Hide navigation buttons since we're in embedded mode */
+}
+
+.embedded-component ::ng-deep .filters-section,
+.embedded-component ::ng-deep .filter-section {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.embedded-component ::ng-deep .table-container {
+  margin-bottom: 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
+.embedded-component ::ng-deep .drivers-table,
+.embedded-component ::ng-deep .passengers-table,
+.embedded-component ::ng-deep .payments-table,
+.embedded-component ::ng-deep .vehicles-table,
+.embedded-component ::ng-deep .trips-table,
+.embedded-component ::ng-deep .ratings-table {
+  font-size: 0.85rem;
+  min-width: 800px;
+}
+
+.embedded-component ::ng-deep .drivers-table th,
+.embedded-component ::ng-deep .drivers-table td,
+.embedded-component ::ng-deep .passengers-table th,
+.embedded-component ::ng-deep .passengers-table td,
+.embedded-component ::ng-deep .payments-table th,
+.embedded-component ::ng-deep .payments-table td,
+.embedded-component ::ng-deep .vehicles-table th,
+.embedded-component ::ng-deep .vehicles-table td,
+.embedded-component ::ng-deep .trips-table th,
+.embedded-component ::ng-deep .trips-table td,
+.embedded-component ::ng-deep .ratings-table th,
+.embedded-component ::ng-deep .ratings-table td {
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.embedded-component ::ng-deep .stats-summary {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.embedded-component ::ng-deep .stat-item {
+  font-size: 0.8rem;
+  padding: 6px 12px;
+}
+
+/* Modal adjustments for embedded components */
+.embedded-component ::ng-deep .modal {
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+.embedded-component ::ng-deep .modal-body {
+  padding: 16px;
+}
+
+.embedded-component ::ng-deep .form-row {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 240px;
+  }
+  
+  .main-content {
+    margin-left: 240px;
+  }
+  
+  
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    position: relative;
+    height: auto;
+  }
+  
+  .main-content {
+    margin-left: 0;
+    padding: 16px;
+  }
+  
+  
+  .content-header h1 {
+    font-size: 2rem;
+  }
+  
+  .stats-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  
+  .quick-actions {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  
+  .action-btn {
+    padding: 16px 12px;
+  }
+  
+  /* Embedded component mobile adjustments */
+  .embedded-component ::ng-deep .driver-container,
+  .embedded-component ::ng-deep .passenger-container,
+  .embedded-component ::ng-deep .payment-container,
+  .embedded-component ::ng-deep .vehicle-container,
+  .embedded-component ::ng-deep .trip-container,
+  .embedded-component ::ng-deep .rating-container {
+    padding: 8px;
+  }
+  
+  .embedded-component ::ng-deep .header {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .embedded-component ::ng-deep .filters-section,
+  .embedded-component ::ng-deep .filter-section {
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  
+  .embedded-component ::ng-deep .drivers-table,
+  .embedded-component ::ng-deep .passengers-table,
+  .embedded-component ::ng-deep .payments-table,
+  .embedded-component ::ng-deep .vehicles-table,
+  .embedded-component ::ng-deep .trips-table,
+  .embedded-component ::ng-deep .ratings-table {
+    font-size: 0.75rem;
+    min-width: 600px;
+  }
+  
+  .embedded-component ::ng-deep .drivers-table th,
+  .embedded-component ::ng-deep .drivers-table td,
+  .embedded-component ::ng-deep .passengers-table th,
+  .embedded-component ::ng-deep .passengers-table td,
+  .embedded-component ::ng-deep .payments-table th,
+  .embedded-component ::ng-deep .payments-table td,
+  .embedded-component ::ng-deep .vehicles-table th,
+  .embedded-component ::ng-deep .vehicles-table td,
+  .embedded-component ::ng-deep .trips-table th,
+  .embedded-component ::ng-deep .trips-table td,
+  .embedded-component ::ng-deep .ratings-table th,
+  .embedded-component ::ng-deep .ratings-table td {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 12px;
+  }
+  
+  .content-header h1 {
+    font-size: 1.75rem;
+  }
+  
+  
+  .driver-item,
+  .trip-item {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

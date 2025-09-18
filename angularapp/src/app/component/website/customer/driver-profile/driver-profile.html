@@ -1,0 +1,157 @@
+<!-- Driver Profile and Payment Page -->
+<div class="driver-profile-container">
+  <!-- Header -->
+  <header class="header" [class.hidden]="!isHeaderVisible">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>DriveU</h1>
+          <span>Your Reliable Ride Partner</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="#home" class="nav-link">Home</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#contact" class="nav-link">Contact</a>
+          <button class="login-btn">Login</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Driver Profile Section -->
+  <section class="driver-profile-section">
+    <div class="container">
+      <div class="profile-content">
+        
+
+        <!-- Driver Profile Card -->
+        <div class="profile-card">
+          <div class="card-header">
+            <h2>Driver Assigned</h2>
+            <p>Your driver has accepted the booking</p>
+          </div>
+
+          <!-- Driver Information -->
+          <div class="driver-info-section">
+            <div class="driver-avatar">
+              <img [src]="assignedDriver.photo" [alt]="assignedDriver.name" class="driver-photo">
+              <div class="status-indicator online"></div>
+            </div>
+            
+            <div class="driver-details">
+              <h3>{{ assignedDriver.name }}</h3>
+              <div class="driver-rating">
+                <span class="stars">★★★★★</span>
+                <span class="rating-text">{{ assignedDriver.rating }} ({{ assignedDriver.totalRides }} rides)</span>
+              </div>
+              <div class="driver-experience">
+                <span class="experience-text">{{ assignedDriver.experience }} years experience</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Information -->
+          <div class="contact-section">
+            <div class="contact-item">
+              <div class="contact-icon">📞</div>
+              <div class="contact-details">
+                <span class="contact-label">Phone Number</span>
+                <span class="contact-value">{{ assignedDriver.phone }}</span>
+              </div>
+              <button class="call-btn" (click)="callDriver()">
+                <i class="fas fa-phone"></i>
+                Call
+              </button>
+            </div>
+            
+            <div class="contact-item">
+              <div class="contact-icon">🚗</div>
+              <div class="contact-details">
+                <span class="contact-label">Vehicle</span>
+                <span class="contact-value">{{ assignedDriver.vehicle }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trip Details -->
+          <div class="trip-details-section">
+            <h4>Trip Details</h4>
+            <div class="trip-info">
+              <div class="trip-item">
+                <span class="trip-label">From:</span>
+                <span class="trip-value">{{ bookingDetails.pickup }}</span>
+              </div>
+              <div class="trip-item">
+                <span class="trip-label">To:</span>
+                <span class="trip-value">{{ bookingDetails.dropoff }}</span>
+              </div>
+              <div class="trip-item">
+                <span class="trip-label">Date & Time:</span>
+                <span class="trip-value">{{ bookingDetails.date }} at {{ bookingDetails.time }}</span>
+              </div>
+              <div class="trip-item">
+                <span class="trip-label">Estimated Fare:</span>
+                <span class="trip-value fare-amount">₹{{ bookingDetails.estimatedFare }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Options -->
+          <div class="payment-section">
+            <h4>Choose Payment Method</h4>
+            <div class="payment-options">
+              <div 
+                class="payment-option"
+                [class.selected]="selectedPaymentMethod === 'online'"
+                (click)="selectPaymentMethod('online')">
+                <div class="payment-icon">💳</div>
+                <div class="payment-details">
+                  <span class="payment-name">Online Payment</span>
+                  <span class="payment-desc">Pay now with card/UPI</span>
+                </div>
+                <div class="payment-radio">
+                  <input type="radio" name="payment" value="online" [checked]="selectedPaymentMethod === 'online'">
+                </div>
+              </div>
+
+              <div 
+                class="payment-option"
+                [class.selected]="selectedPaymentMethod === 'cash'"
+                (click)="selectPaymentMethod('cash')">
+                <div class="payment-icon">💵</div>
+                <div class="payment-details">
+                  <span class="payment-name">Cash on Delivery</span>
+                  <span class="payment-desc">Pay driver directly</span>
+                </div>
+                <div class="payment-radio">
+                  <input type="radio" name="payment" value="cash" [checked]="selectedPaymentMethod === 'cash'">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button class="cancel-btn" (click)="cancelBooking()">
+              <i class="fas fa-times"></i>
+              Cancel Booking
+            </button>
+            <button class="confirm-btn" (click)="confirmBooking()">
+              <i class="fas fa-check"></i>
+              Confirm Booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2024 DriveU. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

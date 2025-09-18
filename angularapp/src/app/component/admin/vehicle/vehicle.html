@@ -1,0 +1,421 @@
+<div class="vehicle-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>Vehicle Management</h1>
+      <p>Manage and monitor all vehicles in your fleet</p>
+      <div class="stats-summary">
+        <span class="stat-item">Total: {{ getTotalVehicles() }} vehicles</span>
+        <span class="stat-item">Active: {{ getActiveVehicles() }} vehicles</span>
+        <span class="stat-item">Available: {{ getAvailableVehicles() }}</span>
+        <span class="stat-item">In Use: {{ getInUseVehicles() }}</span>
+        <span class="stat-item">Maintenance: {{ getMaintenanceVehicles() }}</span>
+        <span class="stat-item">Avg Mileage: {{ getAverageMileage() | number }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Navigation Dropdown -->
+      <app-navigation-dropdown 
+        currentPage="/vehicles"
+        (addButtonClick)="onAddButtonClick()">
+      </app-navigation-dropdown>
+      
+      <!-- Add Vehicle Button -->
+      <button class="add-btn" (click)="openAddModal()">
+        <i class="fas fa-plus"></i>
+        Add New Vehicle
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Search vehicles..." 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+      >
+    </div>
+    <div class="filter-controls">
+      <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="all">All Status</option>
+        <option value="available">Available</option>
+        <option value="in_use">In Use</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="offline">Offline</option>
+      </select>
+      <select [(ngModel)]="filterType" (change)="onFilterChange()">
+        <option value="all">All Types</option>
+        <option value="Sedan">Sedan</option>
+        <option value="SUV">SUV</option>
+        <option value="Hatchback">Hatchback</option>
+        <option value="Luxury">Luxury</option>
+      </select>
+      <select [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="make">Sort by Make</option>
+        <option value="model">Sort by Model</option>
+        <option value="year">Sort by Year</option>
+        <option value="mileage">Sort by Mileage</option>
+        <option value="status">Sort by Status</option>
+        <option value="driver">Sort by Driver</option>
+      </select>
+      <button class="sort-btn" (click)="toggleSortOrder()">
+        <i class="fas" [class.fa-sort-amount-up]="sortOrder === 'asc'" [class.fa-sort-amount-down]="sortOrder === 'desc'"></i>
+        {{ sortOrder === 'asc' ? 'Ascending' : 'Descending' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Vehicles Table -->
+  <div class="table-container">
+    <table class="vehicles-table">
+      <thead>
+        <tr>
+          <th>Vehicle Details</th>
+          <th>Specifications</th>
+          <th>Driver & Location</th>
+          <th>Status</th>
+          <th>Service Info</th>
+          <th>Insurance</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vehicle of filteredVehicles" class="vehicle-row" (click)="openVehicleDetail(vehicle)" style="cursor: pointer;">
+          <td class="vehicle-details">
+            <div class="vehicle-id">
+              <strong>{{ vehicle.vehicleId }}</strong>
+            </div>
+            <div class="vehicle-info">
+              <h4>{{ vehicle.make }} {{ vehicle.model }}</h4>
+              <p>{{ vehicle.year }} • {{ vehicle.color }}</p>
+              <p class="license-plate">{{ vehicle.licensePlate }}</p>
+            </div>
+            <div class="notes" *ngIf="vehicle.notes">
+              <i class="fas fa-sticky-note"></i>
+              <span>{{ vehicle.notes }}</span>
+            </div>
+          </td>
+          <td class="specifications">
+            <div class="spec-item">
+              <span class="type-badge" [class]="getTypeBadgeClass(vehicle.vehicleType)">
+                {{ vehicle.vehicleType }}
+              </span>
+            </div>
+            <div class="spec-item">
+              <i class="fas fa-users"></i>
+              <span>{{ vehicle.capacity }} seats</span>
+            </div>
+            <div class="spec-item">
+              <span class="fuel-badge" [class]="getFuelBadgeClass(vehicle.fuelType)">
+                <i class="fas fa-gas-pump"></i>
+                {{ vehicle.fuelType }}
+              </span>
+            </div>
+            <div class="spec-item">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>{{ vehicle.mileage | number }} km</span>
+            </div>
+          </td>
+          <td class="driver-location">
+            <div class="driver-info" *ngIf="vehicle.driverName">
+              <i class="fas fa-user"></i>
+              <div class="driver-details">
+                <strong>{{ vehicle.driverName }}</strong>
+                <span>Driver #{{ vehicle.driverId }}</span>
+              </div>
+            </div>
+            <div class="location-info">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{{ vehicle.location }}</span>
+            </div>
+          </td>
+          <td class="status-cell">
+            <span class="status-badge" [class]="getStatusBadgeClass(vehicle.status)">
+              {{ getStatusText(vehicle.status) }}
+            </span>
+            <button class="toggle-status-btn" (click)="toggleVehicleStatus(vehicle)">
+              <i class="fas" [class.fa-toggle-on]="vehicle.isActive" [class.fa-toggle-off]="!vehicle.isActive"></i>
+            </button>
+          </td>
+          <td class="service-info">
+            <div class="service-item" *ngIf="vehicle.lastServiceDate">
+              <i class="fas fa-wrench"></i>
+              <span>Last: {{ vehicle.lastServiceDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+            <div class="service-item" *ngIf="vehicle.nextServiceDate">
+              <i class="fas fa-calendar-check"></i>
+              <span>Next: {{ vehicle.nextServiceDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+            <div class="registration-date">
+              <i class="fas fa-calendar"></i>
+              <span>Reg: {{ vehicle.registrationDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+          </td>
+          <td class="insurance-info">
+            <div class="insurance-item" *ngIf="vehicle.insuranceExpiry">
+              <i class="fas fa-shield-alt"></i>
+              <span>Expires: {{ vehicle.insuranceExpiry | date:'MMM dd, yyyy' }}</span>
+            </div>
+            <div class="insurance-status" [class.expired]="isInsuranceExpired(vehicle.insuranceExpiry)">
+              <i class="fas" [class.fa-check-circle]="!isInsuranceExpired(vehicle.insuranceExpiry)" [class.fa-exclamation-triangle]="isInsuranceExpired(vehicle.insuranceExpiry)"></i>
+              <span>{{ isInsuranceExpired(vehicle.insuranceExpiry) ? 'Expired' : 'Valid' }}</span>
+            </div>
+          </td>
+          <td class="actions" (click)="$event.stopPropagation()">
+            <button class="action-btn edit" (click)="openEditModal(vehicle)" title="Edit Vehicle">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="action-btn delete" (click)="openDeleteModal(vehicle)" title="Delete Vehicle">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Vehicle Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Vehicle</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="addVehicle()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vehicle ID *</label>
+              <input type="text" [(ngModel)]="newVehicle.vehicleId" name="vehicleId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>License Plate *</label>
+              <input type="text" [(ngModel)]="newVehicle.licensePlate" name="licensePlate" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Make *</label>
+              <input type="text" [(ngModel)]="newVehicle.make" name="make" required>
+            </div>
+            <div class="form-group">
+              <label>Model *</label>
+              <input type="text" [(ngModel)]="newVehicle.model" name="model" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Year *</label>
+              <input type="number" [(ngModel)]="newVehicle.year" name="year" required>
+            </div>
+            <div class="form-group">
+              <label>Color *</label>
+              <input type="text" [(ngModel)]="newVehicle.color" name="color" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vehicle Type *</label>
+              <select [(ngModel)]="newVehicle.vehicleType" name="vehicleType" required>
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Hatchback">Hatchback</option>
+                <option value="Luxury">Luxury</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Capacity *</label>
+              <input type="number" [(ngModel)]="newVehicle.capacity" name="capacity" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fuel Type *</label>
+              <select [(ngModel)]="newVehicle.fuelType" name="fuelType" required>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Mileage</label>
+              <input type="number" [(ngModel)]="newVehicle.mileage" name="mileage">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Registration Date *</label>
+              <input type="date" [(ngModel)]="newVehicle.registrationDate" name="registrationDate" required>
+            </div>
+            <div class="form-group">
+              <label>Insurance Expiry</label>
+              <input type="date" [(ngModel)]="newVehicle.insuranceExpiry" name="insuranceExpiry">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Driver Name</label>
+              <input type="text" [(ngModel)]="newVehicle.driverName" name="driverName">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" [(ngModel)]="newVehicle.location" name="location">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="newVehicle.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Add Vehicle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Vehicle Modal -->
+  <div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Vehicle</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="updateVehicle()" *ngIf="selectedVehicle">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vehicle ID *</label>
+              <input type="text" [(ngModel)]="selectedVehicle.vehicleId" name="vehicleId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>License Plate *</label>
+              <input type="text" [(ngModel)]="selectedVehicle.licensePlate" name="licensePlate" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Make *</label>
+              <input type="text" [(ngModel)]="selectedVehicle.make" name="make" required>
+            </div>
+            <div class="form-group">
+              <label>Model *</label>
+              <input type="text" [(ngModel)]="selectedVehicle.model" name="model" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Year *</label>
+              <input type="number" [(ngModel)]="selectedVehicle.year" name="year" required>
+            </div>
+            <div class="form-group">
+              <label>Color *</label>
+              <input type="text" [(ngModel)]="selectedVehicle.color" name="color" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vehicle Type *</label>
+              <select [(ngModel)]="selectedVehicle.vehicleType" name="vehicleType" required>
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Hatchback">Hatchback</option>
+                <option value="Luxury">Luxury</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Capacity *</label>
+              <input type="number" [(ngModel)]="selectedVehicle.capacity" name="capacity" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fuel Type *</label>
+              <select [(ngModel)]="selectedVehicle.fuelType" name="fuelType" required>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Mileage</label>
+              <input type="number" [(ngModel)]="selectedVehicle.mileage" name="mileage">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Registration Date *</label>
+              <input type="date" [(ngModel)]="selectedVehicle.registrationDate" name="registrationDate" required>
+            </div>
+            <div class="form-group">
+              <label>Insurance Expiry</label>
+              <input type="date" [(ngModel)]="selectedVehicle.insuranceExpiry" name="insuranceExpiry">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Driver Name</label>
+              <input type="text" [(ngModel)]="selectedVehicle.driverName" name="driverName">
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" [(ngModel)]="selectedVehicle.location" name="location">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="selectedVehicle.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Update Vehicle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Vehicle Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModals()">
+    <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delete Vehicle</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Are you sure you want to delete this vehicle?</p>
+          <p><strong>{{ selectedVehicle?.vehicleId }}</strong> - {{ selectedVehicle?.make }} {{ selectedVehicle?.model }}</p>
+          <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+          <button type="button" class="btn-delete" (click)="deleteVehicle()">Delete Vehicle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vehicle Detail Modal -->
+  <app-vehicle-detail 
+    *ngIf="showVehicleDetail && selectedVehicle"
+    [vehicle]="selectedVehicle"
+    (close)="closeModals()"
+    (edit)="openEditModal($event)"
+    (statusToggle)="toggleVehicleStatus($event)">
+  </app-vehicle-detail>
+</div>

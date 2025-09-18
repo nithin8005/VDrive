@@ -1,0 +1,142 @@
+<!-- Quick Book Page -->
+<div class="quick-book-page">
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <div class="quick-book-container">
+        <!-- Back Button -->
+        <button class="back-button" (click)="goBack()">
+          <span class="back-icon">←</span>
+        </button>
+
+
+        <!-- Booking Form -->
+        <div class="booking-form-container" *ngIf="!isSearching">
+          <h3>Enter Your Journey Details</h3>
+          
+          <form class="booking-form" (ngSubmit)="submitBooking()">
+            <!-- Pickup Location -->
+            <div class="form-group">
+              <label for="pickupLocation">Pickup Location</label>
+              <div class="input-group">
+                <span class="input-icon">📍</span>
+                <input 
+                  type="text" 
+                  id="pickupLocation"
+                  [(ngModel)]="pickupLocation" 
+                  name="pickupLocation"
+                  placeholder="Enter pickup location"
+                  class="form-input"
+                  required>
+              </div>
+            </div>
+
+            <!-- Dropoff Location -->
+            <div class="form-group">
+              <label for="dropoffLocation">Dropoff Location</label>
+              <div class="input-group">
+                <span class="input-icon">🎯</span>
+                <input 
+                  type="text" 
+                  id="dropoffLocation"
+                  [(ngModel)]="dropoffLocation" 
+                  name="dropoffLocation"
+                  placeholder="Enter dropoff location"
+                  class="form-input"
+                  required>
+              </div>
+            </div>
+
+            <!-- Estimated Fare -->
+            <div class="fare-display" *ngIf="pickupLocation && dropoffLocation">
+              <div class="fare-info">
+                <span class="fare-label">Estimated Fare:</span>
+                <span class="fare-amount">₹{{ calculateFare() }}</span>
+              </div>
+              <small class="fare-note">*Final fare may vary based on actual distance and traffic</small>
+            </div>
+
+            <!-- Book Button -->
+            <button type="submit" class="book-btn" [disabled]="!pickupLocation || !dropoffLocation">
+              <span class="btn-icon">{{ selectedVehicle?.icon }}</span>
+              Book {{ selectedVehicle?.name }} Now
+            </button>
+          </form>
+        </div>
+
+        <!-- Searching State -->
+        <div class="searching-container" *ngIf="isSearching">
+          <div class="searching-content">
+            <div class="searching-icon">
+              <div class="pulse-animation" *ngIf="!searchCompleted">🔍</div>
+              <div class="success-icon" *ngIf="searchCompleted">✅</div>
+            </div>
+            <h2 *ngIf="!searchCompleted">Searching for drivers nearby...</h2>
+            <h2 *ngIf="searchCompleted">Search Complete!</h2>
+            <p *ngIf="!searchCompleted">Finding the best {{ selectedVehicle?.name }} for your ride</p>
+            <p *ngIf="searchCompleted">Drivers found for your {{ selectedVehicle?.name }} ride</p>
+            
+            <!-- Progress Bar -->
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="searchProgress"></div>
+              </div>
+              <span class="progress-text">{{ getRoundedProgress() }}%</span>
+            </div>
+            
+            <!-- Search Details -->
+            <div class="search-details">
+              <div class="search-item">
+                <span class="search-icon">📍</span>
+                <span>{{ pickupLocation }}</span>
+              </div>
+              <div class="search-item">
+                <span class="search-icon">🎯</span>
+                <span>{{ dropoffLocation }}</span>
+              </div>
+              <div class="search-item">
+                <span class="search-icon">💰</span>
+                <span>₹{{ calculateFare() }}</span>
+              </div>
+            </div>
+            
+            <!-- Action Buttons when search is complete -->
+            <div class="action-buttons" *ngIf="searchCompleted">
+              <button class="book-again-btn" (click)="resetSearch()">
+                <span class="btn-icon">🔄</span>
+                Book Again
+              </button>
+              <button class="view-drivers-btn" (click)="viewDrivers()">
+                <span class="btn-icon">👨‍💼</span>
+                View Drivers
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="info-section">
+          <div class="info-cards">
+            <div class="info-card">
+              <div class="info-icon">🛡️</div>
+              <h4>Safe & Secure</h4>
+              <p>Verified drivers and 24/7 safety support</p>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">💰</div>
+              <h4>Transparent Pricing</h4>
+              <p>No hidden charges, pay what you see</p>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">⚡</div>
+              <h4>Quick Booking</h4>
+              <p>Book your ride in just a few steps</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>

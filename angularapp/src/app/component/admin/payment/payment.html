@@ -1,0 +1,382 @@
+<div class="payment-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>Payment Management</h1>
+      <p>Monitor and manage all payment transactions in your platform</p>
+      <div class="stats-summary">
+        <span class="stat-item">Total: {{ getTotalPayments() }} payments</span>
+        <span class="stat-item">Completed: {{ getCompletedPayments() }}</span>
+        <span class="stat-item">Revenue: {{ getTotalRevenue() }}</span>
+        <span class="stat-item">Pending: {{ getPendingPayments() }}</span>
+        <span class="stat-item">Failed: {{ getFailedPayments() }}</span>
+        <span class="stat-item">Refunded: {{ getRefundedAmount() }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Navigation Dropdown -->
+      <app-navigation-dropdown 
+        currentPage="/payments"
+        (addButtonClick)="onAddButtonClick()">
+      </app-navigation-dropdown>
+      
+      <!-- Add Payment Button -->
+      <button class="add-btn" (click)="openAddModal()">
+        <i class="fas fa-plus"></i>
+        Add New Payment
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Search payments..." 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+      >
+    </div>
+    <div class="filter-controls">
+      <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="all">All Status</option>
+        <option value="completed">Completed</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+        <option value="refunded">Refunded</option>
+      </select>
+      <select [(ngModel)]="filterMethod" (change)="onFilterChange()">
+        <option value="all">All Methods</option>
+        <option value="Credit Card">Credit Card</option>
+        <option value="Debit Card">Debit Card</option>
+        <option value="UPI">UPI</option>
+        <option value="Cash">Cash</option>
+        <option value="PayPal">PayPal</option>
+      </select>
+      <select [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="date">Sort by Date</option>
+        <option value="amount">Sort by Amount</option>
+        <option value="status">Sort by Status</option>
+        <option value="passenger">Sort by Passenger</option>
+        <option value="driver">Sort by Driver</option>
+      </select>
+      <button class="sort-btn" (click)="toggleSortOrder()">
+        <i class="fas" [class.fa-sort-amount-up]="sortOrder === 'asc'" [class.fa-sort-amount-down]="sortOrder === 'desc'"></i>
+        {{ sortOrder === 'asc' ? 'Ascending' : 'Descending' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Payments Table -->
+  <div class="table-container">
+    <table class="payments-table">
+      <thead>
+        <tr>
+          <th>Payment Details</th>
+          <th>Passenger & Driver</th>
+          <th>Amount & Method</th>
+          <th>Status</th>
+          <th>Transaction Info</th>
+          <th>Dates</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of filteredPayments" class="payment-row">
+          <td class="payment-details">
+            <div class="payment-id">
+              <strong>{{ payment.paymentId }}</strong>
+            </div>
+            <div class="trip-info">
+              <i class="fas fa-route"></i>
+              <span>Trip #{{ payment.tripId }}</span>
+            </div>
+            <div class="notes" *ngIf="payment.notes">
+              <i class="fas fa-sticky-note"></i>
+              <span>{{ payment.notes }}</span>
+            </div>
+          </td>
+          <td class="participants">
+            <div class="participant-item">
+              <i class="fas fa-user"></i>
+              <div class="participant-info">
+                <strong>{{ payment.passengerName }}</strong>
+                <span>Passenger #{{ payment.passengerId }}</span>
+              </div>
+            </div>
+            <div class="participant-item">
+              <i class="fas fa-car"></i>
+              <div class="participant-info">
+                <strong>{{ payment.driverName }}</strong>
+                <span>Driver #{{ payment.driverId }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="amount-method">
+            <div class="amount">
+              <strong>{{ formatCurrency(payment.amount) }}</strong>
+            </div>
+            <div class="payment-method">
+              <span class="method-badge" [class]="getMethodBadgeClass(payment.paymentMethod)">
+                <i class="fas" 
+                   [class.fa-credit-card]="payment.paymentMethod === 'Credit Card'"
+                   [class.fa-credit-card]="payment.paymentMethod === 'Debit Card'"
+                   [class.fa-mobile-alt]="payment.paymentMethod === 'UPI'"
+                   [class.fa-money-bill-wave]="payment.paymentMethod === 'Cash'"
+                   [class.fa-paypal]="payment.paymentMethod === 'PayPal'"></i>
+                {{ payment.paymentMethod }}
+              </span>
+            </div>
+            <div class="refund-info" *ngIf="payment.refundAmount > 0">
+              <i class="fas fa-undo"></i>
+              <span>Refund: {{ formatCurrency(payment.refundAmount) }}</span>
+            </div>
+          </td>
+          <td class="status-cell">
+            <span class="status-badge" [class]="getStatusBadgeClass(payment.paymentStatus)">
+              {{ getStatusText(payment.paymentStatus) }}
+            </span>
+          </td>
+          <td class="transaction-info">
+            <div class="transaction-id">
+              <i class="fas fa-hashtag"></i>
+              <span>{{ payment.transactionId }}</span>
+            </div>
+            <div class="processed-date" *ngIf="payment.processedDate">
+              <i class="fas fa-check"></i>
+              <span>Processed: {{ payment.processedDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+            <div class="refund-date" *ngIf="payment.refundDate">
+              <i class="fas fa-undo"></i>
+              <span>Refunded: {{ payment.refundDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+          </td>
+          <td class="dates">
+            <div class="date-item">
+              <i class="fas fa-calendar"></i>
+              <span>{{ payment.paymentDate | date:'MMM dd, yyyy' }}</span>
+            </div>
+            <div class="time-item">
+              <i class="fas fa-clock"></i>
+              <span>{{ payment.paymentDate | date:'HH:mm' }}</span>
+            </div>
+          </td>
+          <td class="actions">
+            <button class="action-btn edit" (click)="openEditModal(payment)" title="Edit Payment">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="action-btn delete" (click)="openDeleteModal(payment)" title="Delete Payment">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Payment Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Payment</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="addPayment()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment ID *</label>
+              <input type="text" [(ngModel)]="newPayment.paymentId" name="paymentId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="number" [(ngModel)]="newPayment.tripId" name="tripId" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="newPayment.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="newPayment.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount (INR) *</label>
+              <input type="number" [(ngModel)]="newPayment.amount" name="amount" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <select [(ngModel)]="newPayment.paymentMethod" name="paymentMethod" required>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="PayPal">PayPal</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Status *</label>
+              <select [(ngModel)]="newPayment.paymentStatus" name="paymentStatus" required>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Transaction ID</label>
+              <input type="text" [(ngModel)]="newPayment.transactionId" name="transactionId">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Date *</label>
+              <input type="date" [(ngModel)]="newPayment.paymentDate" name="paymentDate" required>
+            </div>
+            <div class="form-group">
+              <label>Processed Date</label>
+              <input type="date" [(ngModel)]="newPayment.processedDate" name="processedDate">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="newPayment.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Add Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Payment Modal -->
+  <div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Payment</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="updatePayment()" *ngIf="selectedPayment">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment ID *</label>
+              <input type="text" [(ngModel)]="selectedPayment.paymentId" name="paymentId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="number" [(ngModel)]="selectedPayment.tripId" name="tripId" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="selectedPayment.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="selectedPayment.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount (INR) *</label>
+              <input type="number" [(ngModel)]="selectedPayment.amount" name="amount" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <select [(ngModel)]="selectedPayment.paymentMethod" name="paymentMethod" required>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="PayPal">PayPal</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Status *</label>
+              <select [(ngModel)]="selectedPayment.paymentStatus" name="paymentStatus" required>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Transaction ID</label>
+              <input type="text" [(ngModel)]="selectedPayment.transactionId" name="transactionId">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Date *</label>
+              <input type="date" [(ngModel)]="selectedPayment.paymentDate" name="paymentDate" required>
+            </div>
+            <div class="form-group">
+              <label>Processed Date</label>
+              <input type="date" [(ngModel)]="selectedPayment.processedDate" name="processedDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Refund Amount</label>
+              <input type="number" [(ngModel)]="selectedPayment.refundAmount" name="refundAmount" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Refund Date</label>
+              <input type="date" [(ngModel)]="selectedPayment.refundDate" name="refundDate">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="selectedPayment.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Update Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Payment Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModals()">
+    <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delete Payment</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Are you sure you want to delete this payment?</p>
+          <p><strong>{{ selectedPayment?.paymentId }}</strong> - {{ selectedPayment?.passengerName }}</p>
+          <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+          <button type="button" class="btn-delete" (click)="deletePayment()">Delete Payment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

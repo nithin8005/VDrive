@@ -1,0 +1,430 @@
+<div class="trip-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>Trip Management</h1>
+      <p>Monitor and manage all trips in your platform</p>
+      <div class="stats-summary">
+        <span class="stat-item">Total: {{ getTotalTrips() }} trips</span>
+        <span class="stat-item">Completed: {{ getCompletedTrips() }}</span>
+        <span class="stat-item">In Progress: {{ getInProgressTrips() }}</span>
+        <span class="stat-item">Scheduled: {{ getScheduledTrips() }}</span>
+        <span class="stat-item">Revenue: {{ getTotalRevenue() }}</span>
+        <span class="stat-item">Avg Rating: {{ getAverageRating() }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Navigation Dropdown -->
+      <app-navigation-dropdown 
+        currentPage="/trips"
+        (addButtonClick)="onAddButtonClick()">
+      </app-navigation-dropdown>
+      
+      <!-- Add Trip Button -->
+      <button class="add-btn" (click)="openAddModal()">
+        <i class="fas fa-plus"></i>
+        Add New Trip
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Search trips..." 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+      >
+    </div>
+    <div class="filter-controls">
+      <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="all">All Status</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select [(ngModel)]="filterType" (change)="onFilterChange()">
+        <option value="all">All Types</option>
+        <option value="standard">Standard</option>
+        <option value="premium">Premium</option>
+        <option value="shared">Shared</option>
+      </select>
+      <select [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="scheduledTime">Sort by Time</option>
+        <option value="fare">Sort by Fare</option>
+        <option value="distance">Sort by Distance</option>
+        <option value="status">Sort by Status</option>
+        <option value="passenger">Sort by Passenger</option>
+        <option value="driver">Sort by Driver</option>
+      </select>
+      <button class="sort-btn" (click)="toggleSortOrder()">
+        <i class="fas" [class.fa-sort-amount-up]="sortOrder === 'asc'" [class.fa-sort-amount-down]="sortOrder === 'desc'"></i>
+        {{ sortOrder === 'asc' ? 'Ascending' : 'Descending' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Trips Table -->
+  <div class="table-container">
+    <table class="trips-table">
+      <thead>
+        <tr>
+          <th>Trip Details</th>
+          <th>Passenger & Driver</th>
+          <th>Route & Vehicle</th>
+          <th>Status</th>
+          <th>Fare & Payment</th>
+          <th>Timing</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let trip of filteredTrips" class="trip-row" (click)="openTripDetail(trip)" style="cursor: pointer;">
+          <td class="trip-details">
+            <div class="trip-id">
+              <strong>{{ trip.tripId }}</strong>
+            </div>
+            <div class="trip-type">
+              <span class="type-badge" [class]="getTypeBadgeClass(trip.tripType)">
+                {{ trip.tripType | titlecase }}
+              </span>
+            </div>
+            <div class="trip-stats">
+              <div class="stat-item">
+                <i class="fas fa-road"></i>
+                <span>{{ trip.distance }} km</span>
+              </div>
+              <div class="stat-item">
+                <i class="fas fa-clock"></i>
+                <span>{{ formatDuration(trip.duration) }}</span>
+              </div>
+            </div>
+            <div class="notes" *ngIf="trip.notes">
+              <i class="fas fa-sticky-note"></i>
+              <span>{{ trip.notes }}</span>
+            </div>
+          </td>
+          <td class="participants">
+            <div class="participant-item">
+              <i class="fas fa-user"></i>
+              <div class="participant-info">
+                <strong>{{ trip.passengerName }}</strong>
+                <span>Passenger #{{ trip.passengerId }}</span>
+              </div>
+            </div>
+            <div class="participant-item">
+              <i class="fas fa-car"></i>
+              <div class="participant-info">
+                <strong>{{ trip.driverName }}</strong>
+                <span>Driver #{{ trip.driverId }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="route-vehicle">
+            <div class="route-info">
+              <div class="location-item pickup">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>{{ trip.pickupLocation }}</span>
+              </div>
+              <div class="location-item dropoff">
+                <i class="fas fa-flag-checkered"></i>
+                <span>{{ trip.dropoffLocation }}</span>
+              </div>
+            </div>
+            <div class="vehicle-info">
+              <i class="fas fa-car-side"></i>
+              <span>{{ trip.vehicleInfo }}</span>
+            </div>
+          </td>
+          <td class="status-cell">
+            <span class="status-badge" [class]="getStatusBadgeClass(trip.status)">
+              {{ getStatusText(trip.status) }}
+            </span>
+            <div class="rating" *ngIf="(trip.rating || 0) > 0">
+              <i class="fas fa-star"></i>
+              <span>{{ trip.rating }}</span>
+            </div>
+          </td>
+          <td class="fare-payment">
+            <div class="fare-amount">
+              <strong>{{ formatCurrency(trip.fare) }}</strong>
+            </div>
+            <div class="payment-status">
+              <span class="payment-badge" [class]="getPaymentBadgeClass(trip.paymentStatus)">
+                {{ trip.paymentStatus | titlecase }}
+              </span>
+            </div>
+          </td>
+          <td class="timing">
+            <div class="time-item scheduled">
+              <i class="fas fa-calendar"></i>
+              <span>{{ trip.scheduledTime | date:'MMM dd, HH:mm' }}</span>
+            </div>
+            <div class="time-item" *ngIf="trip.actualStartTime">
+              <i class="fas fa-play"></i>
+              <span>Start: {{ trip.actualStartTime | date:'HH:mm' }}</span>
+            </div>
+            <div class="time-item" *ngIf="trip.actualEndTime">
+              <i class="fas fa-stop"></i>
+              <span>End: {{ trip.actualEndTime | date:'HH:mm' }}</span>
+            </div>
+          </td>
+          <td class="actions" (click)="$event.stopPropagation()">
+            <button class="action-btn edit" (click)="openEditModal(trip)" title="Edit Trip">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="action-btn delete" (click)="openDeleteModal(trip)" title="Delete Trip">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Trip Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Trip</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="addTrip()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="text" [(ngModel)]="newTrip.tripId" name="tripId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>Trip Type *</label>
+              <select [(ngModel)]="newTrip.tripType" name="tripType" required>
+                <option value="standard">Standard</option>
+                <option value="premium">Premium</option>
+                <option value="shared">Shared</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="newTrip.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="newTrip.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pickup Location *</label>
+              <input type="text" [(ngModel)]="newTrip.pickupLocation" name="pickupLocation" required>
+            </div>
+            <div class="form-group">
+              <label>Dropoff Location *</label>
+              <input type="text" [(ngModel)]="newTrip.dropoffLocation" name="dropoffLocation" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Distance (km)</label>
+              <input type="number" [(ngModel)]="newTrip.distance" name="distance" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Duration (minutes)</label>
+              <input type="number" [(ngModel)]="newTrip.duration" name="duration">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fare (INR) *</label>
+              <input type="number" [(ngModel)]="newTrip.fare" name="fare" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Status *</label>
+              <select [(ngModel)]="newTrip.status" name="status" required>
+                <option value="scheduled">Scheduled</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Scheduled Time *</label>
+              <input type="datetime-local" [(ngModel)]="newTrip.scheduledTime" name="scheduledTime" required>
+            </div>
+            <div class="form-group">
+              <label>Payment Status *</label>
+              <select [(ngModel)]="newTrip.paymentStatus" name="paymentStatus" required>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="newTrip.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Add Trip</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Trip Modal -->
+  <div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Trip</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="updateTrip()" *ngIf="selectedTrip">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="text" [(ngModel)]="selectedTrip.tripId" name="tripId" required readonly>
+            </div>
+            <div class="form-group">
+              <label>Trip Type *</label>
+              <select [(ngModel)]="selectedTrip.tripType" name="tripType" required>
+                <option value="standard">Standard</option>
+                <option value="premium">Premium</option>
+                <option value="shared">Shared</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="selectedTrip.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="selectedTrip.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pickup Location *</label>
+              <input type="text" [(ngModel)]="selectedTrip.pickupLocation" name="pickupLocation" required>
+            </div>
+            <div class="form-group">
+              <label>Dropoff Location *</label>
+              <input type="text" [(ngModel)]="selectedTrip.dropoffLocation" name="dropoffLocation" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Distance (km)</label>
+              <input type="number" [(ngModel)]="selectedTrip.distance" name="distance" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Duration (minutes)</label>
+              <input type="number" [(ngModel)]="selectedTrip.duration" name="duration">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fare (INR) *</label>
+              <input type="number" [(ngModel)]="selectedTrip.fare" name="fare" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Status *</label>
+              <select [(ngModel)]="selectedTrip.status" name="status" required>
+                <option value="scheduled">Scheduled</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Scheduled Time *</label>
+              <input type="datetime-local" [(ngModel)]="selectedTrip.scheduledTime" name="scheduledTime" required>
+            </div>
+            <div class="form-group">
+              <label>Payment Status *</label>
+              <select [(ngModel)]="selectedTrip.paymentStatus" name="paymentStatus" required>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Rating</label>
+              <input type="number" [(ngModel)]="selectedTrip.rating" name="rating" min="0" max="5" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Actual Start Time</label>
+              <input type="datetime-local" [(ngModel)]="selectedTrip.actualStartTime" name="actualStartTime">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Actual End Time</label>
+            <input type="datetime-local" [(ngModel)]="selectedTrip.actualEndTime" name="actualEndTime">
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea [(ngModel)]="selectedTrip.notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+            <button type="submit" class="btn-save">Update Trip</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Trip Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModals()">
+    <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delete Trip</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Are you sure you want to delete this trip?</p>
+          <p><strong>{{ selectedTrip?.tripId }}</strong> - {{ selectedTrip?.passengerName }}</p>
+          <p class="warning-text">This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModals()">Cancel</button>
+          <button type="button" class="btn-delete" (click)="deleteTrip()">Delete Trip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trip Detail Modal -->
+  <app-trip-detail 
+    *ngIf="showTripDetail && selectedTrip"
+    [trip]="selectedTrip"
+    (close)="closeModals()"
+    (edit)="openEditModal($event)"
+    (cancel)="cancelTrip($event)"
+    (complete)="completeTrip($event)">
+  </app-trip-detail>
+</div>

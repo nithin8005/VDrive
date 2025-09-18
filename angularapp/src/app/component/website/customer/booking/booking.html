@@ -1,0 +1,249 @@
+<!-- Customer Booking Details Page -->
+<div class="customer-booking">
+  <!-- Header -->
+  <header class="header" [class.hidden]="!isHeaderVisible">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>DriveU</h1>
+          <span>Your Reliable Ride Partner</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="#home" class="nav-link">Home</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Booking Section -->
+  <section class="booking-section">
+    <div class="container">
+      <div class="booking-content">
+
+        <!-- Booking Form -->
+        <div class="booking-card">
+          <div class="card-header">
+            <h2>Enter Journey Details</h2>
+            <p>Complete your booking information</p>
+          </div>
+          
+          <form class="booking-form" (ngSubmit)="onBookRide()">
+            <!-- Pickup Location -->
+            <div class="form-group">
+              <label for="pickupLocation">Pickup Location</label>
+              <div class="input-group">
+                <span class="input-icon">📍</span>
+                <input 
+                  type="text" 
+                  id="pickupLocation"
+                  [(ngModel)]="pickupLocation" 
+                  name="pickupLocation"
+                  placeholder="Enter pickup location"
+                  class="form-input">
+              </div>
+            </div>
+
+            <!-- Dropoff Location -->
+            <div class="form-group">
+              <label for="dropoffLocation">Dropoff Location</label>
+              <div class="input-group">
+                <span class="input-icon">🎯</span>
+                <input 
+                  type="text" 
+                  id="dropoffLocation"
+                  [(ngModel)]="dropoffLocation" 
+                  name="dropoffLocation"
+                  placeholder="Enter dropoff location"
+                  class="form-input">
+              </div>
+            </div>
+
+            <!-- Number of Hours (for driver service) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'driver'">
+              <label for="numberOfHours">Number of Hours</label>
+              <div class="input-group">
+                <span class="input-icon">⏰</span>
+                <select 
+                  id="numberOfHours"
+                  [(ngModel)]="numberOfHours" 
+                  name="numberOfHours"
+                  class="form-input">
+                  <option value="1">1 Hour</option>
+                  <option value="2">2 Hours</option>
+                  <option value="4">4 Hours</option>
+                  <option value="6">6 Hours</option>
+                  <option value="8">8 Hours</option>
+                  <option value="12">12 Hours</option>
+                  <option value="24">24 Hours</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Vehicle Type Selection (for ride service) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'ride'">
+              <label>Vehicle Type</label>
+              <div class="vehicle-selection">
+                <div 
+                  *ngFor="let vehicle of vehicleTypes" 
+                  class="vehicle-option"
+                  [class.selected]="selectedVehicleType === vehicle.id"
+                  (click)="selectedVehicleType = vehicle.id; onVehicleTypeChange()">
+                  <span class="vehicle-icon">{{ vehicle.icon }}</span>
+                  <div class="vehicle-info">
+                    <span class="vehicle-name">{{ vehicle.name }}</span>
+                    <span class="vehicle-price">₹{{ vehicle.baseFare }}+</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Driver Duration Selection (for driver service) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'driver'">
+              <label>Service Duration</label>
+              <div class="duration-selection">
+                <div 
+                  *ngFor="let duration of driverDurations" 
+                  class="duration-option"
+                  [class.selected]="selectedDuration === duration.id"
+                  (click)="selectedDuration = duration.id; onDurationChange()">
+                  <div class="duration-info">
+                    <span class="duration-name">{{ duration.name }}</span>
+                    <span class="duration-desc">{{ duration.description }}</span>
+                  </div>
+                  <span class="duration-price">₹{{ duration.price }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Trip Type Selection (for driver service) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'driver'">
+              <label>Trip Type</label>
+              <div class="trip-selection">
+                <div 
+                  *ngFor="let trip of tripTypes" 
+                  class="trip-option"
+                  [class.selected]="selectedTripType === trip.id"
+                  (click)="selectedTripType = trip.id; onTripTypeChange()">
+                  <span class="trip-icon">{{ trip.icon }}</span>
+                  <div class="trip-info">
+                    <span class="trip-name">{{ trip.name }}</span>
+                    <span class="trip-desc">{{ trip.description }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Outstation Days Selection (for outstation trips) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'driver' && selectedTripType === 'outstation'">
+              <label>Number of Days</label>
+              <div class="days-selection">
+                <div 
+                  *ngFor="let day of outstationDays" 
+                  class="day-option"
+                  [class.selected]="selectedOutstationDays === day.id"
+                  (click)="selectedOutstationDays = day.id; onOutstationDaysChange()">
+                  <div class="day-info">
+                    <span class="day-name">{{ day.name }}</span>
+                    <span class="day-desc">{{ day.description }}</span>
+                  </div>
+                  <span class="day-multiplier">{{ day.price }}x</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Drop Type Selection (for outstation trips) -->
+            <div class="form-group" *ngIf="selectedServiceType === 'driver' && selectedTripType === 'outstation'">
+              <label>Drop Type</label>
+              <div class="drop-selection">
+                <div 
+                  *ngFor="let drop of dropTypes" 
+                  class="drop-option"
+                  [class.selected]="selectedDropType === drop.id"
+                  (click)="selectedDropType = drop.id; onDropTypeChange()">
+                  <span class="drop-icon">{{ drop.icon }}</span>
+                  <div class="drop-info">
+                    <span class="drop-name">{{ drop.name }}</span>
+                    <span class="drop-desc">{{ drop.description }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Start and End Date (for outstation trips) -->
+            <div class="form-row" *ngIf="selectedServiceType === 'driver' && selectedTripType === 'outstation'">
+              <div class="form-group">
+                <label for="startDate">Start Date</label>
+                <input 
+                  type="date" 
+                  id="startDate"
+                  [(ngModel)]="startDate" 
+                  name="startDate"
+                  (change)="updateEndDate(); calculateEstimatedFare()"
+                  class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="endDate">End Date</label>
+                <input 
+                  type="date" 
+                  id="endDate"
+                  [(ngModel)]="endDate" 
+                  name="endDate"
+                  class="form-input"
+                  readonly>
+              </div>
+            </div>
+
+            <!-- Date and Time -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="selectedDate">Date</label>
+                <input 
+                  type="date" 
+                  id="selectedDate"
+                  [(ngModel)]="selectedDate" 
+                  name="selectedDate"
+                  class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="selectedTime">Time</label>
+                <input 
+                  type="time" 
+                  id="selectedTime"
+                  [(ngModel)]="selectedTime" 
+                  name="selectedTime"
+                  class="form-input">
+              </div>
+            </div>
+
+            <!-- Estimated Fare -->
+            <div class="fare-estimate" *ngIf="pickupLocation && dropoffLocation">
+              <div class="fare-info">
+                <span class="fare-label">Estimated Fare:</span>
+                <span class="fare-amount">₹{{ calculateEstimatedFare() }}</span>
+              </div>
+              <small class="fare-note">*Final fare may vary based on actual distance and traffic</small>
+            </div>
+
+            <!-- Book Button -->
+            <button type="submit" class="book-btn">
+              <span class="btn-icon">{{ selectedServiceType === 'ride' ? '🚗' : '👨‍💼' }}</span>
+              {{ selectedServiceType === 'ride' ? 'Book Ride Now' : 'Hire Driver Now' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2024 DriveU. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</div>

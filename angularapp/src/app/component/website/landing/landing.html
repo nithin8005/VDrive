@@ -1,0 +1,220 @@
+<!-- Landing Page -->
+<div class="landing-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <h1>DriveU</h1>
+          <span>Your Reliable Ride Partner</span>
+        </div>
+        <nav class="nav-menu">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="/about" class="nav-link">About</a>
+          <a href="/contact" class="nav-link">Contact</a>
+          <button class="login-btn" (click)="openLoginModal()">Login</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1>Book Your Ride in Seconds</h1>
+          <p>Safe, reliable, and affordable rides at your fingertips. Choose from auto, bike, car, or SUV.</p>
+          <div class="hero-actions">
+            <button class="cta-btn primary" (click)="openLoginModal()">Get Started</button>
+          </div>
+        </div>
+        <div class="hero-image">
+          <div class="ride-illustration">
+            <div class="car-icon">🚗</div>
+            <div class="route-line"></div>
+            <div class="destination-icon">📍</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why Choose DriveU?</h2>
+        <p>Experience the best ride-hailing service with our premium features</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚗</div>
+          <h3>Multiple Vehicle Options</h3>
+          <p>Choose from auto rickshaw, bike taxi, car, or SUV based on your needs</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <h3>Affordable Pricing</h3>
+          <p>Transparent pricing with no hidden charges. Pay what you see</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>Quick Booking</h3>
+          <p>Book your ride in seconds with our easy-to-use interface</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Safe & Secure</h3>
+          <p>All drivers are verified and vehicles are regularly inspected</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="services-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Our Services</h2>
+        <p>We offer comprehensive transportation solutions</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">🚗</div>
+          <h3>Book a Ride</h3>
+          <p>Ride with our vehicles</p>
+          <ul>
+            <li>Auto Rickshaw - ₹30+</li>
+            <li>Bike Taxi - ₹25+</li>
+            <li>Car - ₹50+</li>
+            <li>SUV - ₹80+</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">👨‍💼</div>
+          <h3>Hire a Driver</h3>
+          <p>Driver for your own car</p>
+          <ul>
+            <li>1 Hour - ₹200</li>
+            <li>6 Hours - ₹800</li>
+            <li>8 Hours - ₹1000</li>
+            <li>12 Hours - ₹1400</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>DriveU</h3>
+          <p>Your reliable ride partner for all transportation needs.</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Services</h4>
+          <ul>
+            <li>Book a Ride</li>
+            <li>Hire a Driver</li>
+            <li>Corporate Solutions</li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Support</h4>
+          <ul>
+            <li>Help Center</li>
+            <li>Safety</li>
+            <li>Terms & Conditions</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2024 DriveU. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" *ngIf="showLoginModal" (click)="closeLoginModal()">
+    <div class="login-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Welcome Back</h2>
+        <button class="close-btn" (click)="closeLoginModal()">&times;</button>
+      </div>
+      
+      <form class="login-form" (ngSubmit)="onLogin()">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input 
+            type="email" 
+            id="email"
+            [(ngModel)]="loginData.email" 
+            name="email"
+            placeholder="Enter your email"
+            class="form-input"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-input">
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              id="password"
+              [(ngModel)]="loginData.password" 
+              name="password"
+              placeholder="Enter your password"
+              class="form-input"
+              required>
+            <button 
+              type="button" 
+              class="password-toggle"
+              (click)="togglePassword()">
+              {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="loginData.rememberMe"
+              name="rememberMe">
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+        </div>
+
+        <div class="error-message" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <button 
+          type="submit" 
+          class="login-submit-btn"
+          [disabled]="isLoading">
+          <span *ngIf="isLoading" class="loading-spinner"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign In' }}
+        </button>
+
+        <div class="login-help">
+          <p>Demo Credentials:</p>
+          <p><strong>Email:</strong> customer@driveu.com</p>
+          <p><strong>Password:</strong> customer123</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

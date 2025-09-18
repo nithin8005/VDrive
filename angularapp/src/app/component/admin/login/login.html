@@ -1,0 +1,268 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo">
+        <h1>DriveU</h1>
+        <p>Admin Portal</p>
+      </div>
+    </div>
+
+    <!-- Toggle Buttons -->
+    <div class="auth-toggle">
+      <button 
+        type="button" 
+        class="toggle-btn" 
+        [class.active]="!isSignupMode"
+        (click)="setAuthMode(false)">
+        Sign In
+      </button>
+      <button 
+        type="button" 
+        class="toggle-btn" 
+        [class.active]="isSignupMode"
+        (click)="setAuthMode(true)">
+        Sign Up
+      </button>
+    </div>
+    
+    <!-- Login Form -->
+    <form class="login-form" (ngSubmit)="onLogin()" #loginForm="ngForm" *ngIf="!isSignupMode" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          [(ngModel)]="loginData.email"
+          required 
+          email
+          #emailInput="ngModel"
+          placeholder="Enter your email"
+          class="form-control"
+          [class.error]="emailInput.invalid && emailInput.touched">
+        <div class="error-message" *ngIf="emailInput.invalid && emailInput.touched">
+          <span *ngIf="emailInput.errors?.['required']">Email is required</span>
+          <span *ngIf="emailInput.errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-input">
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="password" 
+            name="password" 
+            [(ngModel)]="loginData.password"
+            required
+            minlength="6"
+            #passwordInput="ngModel"
+            placeholder="Enter your password"
+            class="form-control"
+            [class.error]="passwordInput.invalid && passwordInput.touched">
+          <button 
+            type="button" 
+            class="password-toggle"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="passwordInput.invalid && passwordInput.touched">
+          <span *ngIf="passwordInput.errors?.['required']">Password is required</span>
+          <span *ngIf="passwordInput.errors?.['minlength']">Password must be at least 6 characters</span>
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="remember-me">
+          <input type="checkbox" [(ngModel)]="loginData.rememberMe" name="rememberMe">
+          <span class="checkmark"></span>
+          Remember me
+        </label>
+        <a href="#" class="forgot-password">Forgot Password?</a>
+      </div>
+
+      <button 
+        type="submit" 
+        class="login-btn"
+        [disabled]="isLoading"
+        [class.loading]="isLoading"
+        (click)="onLogin()">
+        <span *ngIf="!isLoading">Sign In</span>
+        <span *ngIf="isLoading" class="loading-spinner">
+          <i class="fas fa-spinner fa-spin"></i>
+          Signing in...
+        </span>
+      </button>
+
+      <div class="error-message" *ngIf="errorMessage" class="login-error">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <!-- Signup Form -->
+    <form class="signup-form" (ngSubmit)="onSignup()" #signupForm="ngForm" *ngIf="isSignupMode">
+      <div class="form-group">
+        <label for="signup-firstName">First Name</label>
+        <input 
+          type="text" 
+          id="signup-firstName" 
+          name="firstName" 
+          [(ngModel)]="signupData.firstName"
+          required 
+          minlength="2"
+          #firstNameInput="ngModel"
+          placeholder="Enter your first name"
+          class="form-control"
+          [class.error]="firstNameInput.invalid && firstNameInput.touched">
+        <div class="error-message" *ngIf="firstNameInput.invalid && firstNameInput.touched">
+          <span *ngIf="firstNameInput.errors?.['required']">First name is required</span>
+          <span *ngIf="firstNameInput.errors?.['minlength']">First name must be at least 2 characters</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-lastName">Last Name</label>
+        <input 
+          type="text" 
+          id="signup-lastName" 
+          name="lastName" 
+          [(ngModel)]="signupData.lastName"
+          required 
+          minlength="2"
+          #lastNameInput="ngModel"
+          placeholder="Enter your last name"
+          class="form-control"
+          [class.error]="lastNameInput.invalid && lastNameInput.touched">
+        <div class="error-message" *ngIf="lastNameInput.invalid && lastNameInput.touched">
+          <span *ngIf="lastNameInput.errors?.['required']">Last name is required</span>
+          <span *ngIf="lastNameInput.errors?.['minlength']">Last name must be at least 2 characters</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-email">Email Address</label>
+        <input 
+          type="email" 
+          id="signup-email" 
+          name="email" 
+          [(ngModel)]="signupData.email"
+          required 
+          email
+          #signupEmailInput="ngModel"
+          placeholder="Enter your email"
+          class="form-control"
+          [class.error]="signupEmailInput.invalid && signupEmailInput.touched">
+        <div class="error-message" *ngIf="signupEmailInput.invalid && signupEmailInput.touched">
+          <span *ngIf="signupEmailInput.errors?.['required']">Email is required</span>
+          <span *ngIf="signupEmailInput.errors?.['email']">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-phone">Phone Number</label>
+        <input 
+          type="tel" 
+          id="signup-phone" 
+          name="phone" 
+          [(ngModel)]="signupData.phone"
+          required 
+          pattern="[0-9]{10}"
+          #phoneInput="ngModel"
+          placeholder="Enter your phone number"
+          class="form-control"
+          [class.error]="phoneInput.invalid && phoneInput.touched">
+        <div class="error-message" *ngIf="phoneInput.invalid && phoneInput.touched">
+          <span *ngIf="phoneInput.errors?.['required']">Phone number is required</span>
+          <span *ngIf="phoneInput.errors?.['pattern']">Please enter a valid 10-digit phone number</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <div class="password-input">
+          <input 
+            [type]="showSignupPassword ? 'text' : 'password'" 
+            id="signup-password" 
+            name="password" 
+            [(ngModel)]="signupData.password"
+            required
+            minlength="6"
+            #signupPasswordInput="ngModel"
+            placeholder="Create a password"
+            class="form-control"
+            [class.error]="signupPasswordInput.invalid && signupPasswordInput.touched">
+          <button 
+            type="button" 
+            class="password-toggle"
+            (click)="toggleSignupPassword()"
+            [attr.aria-label]="showSignupPassword ? 'Hide password' : 'Show password'">
+            <i [class]="showSignupPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="signupPasswordInput.invalid && signupPasswordInput.touched">
+          <span *ngIf="signupPasswordInput.errors?.['required']">Password is required</span>
+          <span *ngIf="signupPasswordInput.errors?.['minlength']">Password must be at least 6 characters</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="signup-confirmPassword">Confirm Password</label>
+        <div class="password-input">
+          <input 
+            [type]="showConfirmPassword ? 'text' : 'password'" 
+            id="signup-confirmPassword" 
+            name="confirmPassword" 
+            [(ngModel)]="signupData.confirmPassword"
+            required
+            #confirmPasswordInput="ngModel"
+            placeholder="Confirm your password"
+            class="form-control"
+            [class.error]="confirmPasswordInput.invalid && confirmPasswordInput.touched">
+          <button 
+            type="button" 
+            class="password-toggle"
+            (click)="toggleConfirmPassword()"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+            <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+        <div class="error-message" *ngIf="confirmPasswordInput.invalid && confirmPasswordInput.touched">
+          <span *ngIf="confirmPasswordInput.errors?.['required']">Please confirm your password</span>
+        </div>
+        <div class="error-message" *ngIf="signupData.password && signupData.confirmPassword && signupData.password !== signupData.confirmPassword">
+          Passwords do not match
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="terms-checkbox">
+          <input type="checkbox" [(ngModel)]="signupData.acceptTerms" name="acceptTerms" required>
+          <span class="checkmark"></span>
+          I agree to the <a href="#" class="terms-link">Terms of Service</a> and <a href="#" class="terms-link">Privacy Policy</a>
+        </label>
+      </div>
+
+      <button 
+        type="submit" 
+        class="signup-btn"
+        [disabled]="signupForm.invalid || isLoading || signupData.password !== signupData.confirmPassword"
+        [class.loading]="isLoading">
+        <span *ngIf="!isLoading">Create Account</span>
+        <span *ngIf="isLoading" class="loading-spinner">
+          <i class="fas fa-spinner fa-spin"></i>
+          Creating account...
+        </span>
+      </button>
+
+      <div class="error-message" *ngIf="errorMessage" class="signup-error">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <div class="login-footer">
+      <p>&copy; 2024 DriveU. All rights reserved.</p>
+    </div>
+  </div>
+</div>

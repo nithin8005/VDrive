@@ -1,0 +1,292 @@
+<div class="rating-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <h1>Rating Management</h1>
+      <p>Monitor and manage all ratings and reviews in your platform</p>
+      <div class="stats-summary">
+        <span class="stat-item">Total: {{ getTotalRatings() }} ratings</span>
+        <span class="stat-item">Average: {{ getAverageRating() }} stars</span>
+        <span class="stat-item">5★: {{ getRatingDistribution()[5] }}</span>
+        <span class="stat-item">4★: {{ getRatingDistribution()[4] }}</span>
+        <span class="stat-item">3★: {{ getRatingDistribution()[3] }}</span>
+        <span class="stat-item">2★: {{ getRatingDistribution()[2] }}</span>
+        <span class="stat-item">1★: {{ getRatingDistribution()[1] }}</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Navigation Dropdown -->
+      <app-navigation-dropdown 
+        currentPage="/ratings"
+        (addButtonClick)="onAddButtonClick()">
+      </app-navigation-dropdown>
+      
+      <!-- Add Rating Button -->
+      <button class="add-btn" (click)="openAddModal()">
+        <i class="fas fa-plus"></i>
+        Add New Rating
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input 
+        type="text" 
+        placeholder="Search ratings..." 
+        [(ngModel)]="searchTerm" 
+        (input)="onSearchChange()"
+      >
+    </div>
+    <div class="filter-controls">
+      <select [(ngModel)]="filterType" (change)="onFilterChange()">
+        <option value="all">All Types</option>
+        <option value="passenger_to_driver">Passenger → Driver</option>
+        <option value="driver_to_passenger">Driver → Passenger</option>
+      </select>
+      <select [(ngModel)]="filterRating" (change)="onFilterChange()">
+        <option value="all">All Ratings</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+      </select>
+      <select [(ngModel)]="sortBy" (change)="onSortChange()">
+        <option value="createdAt">Sort by Date</option>
+        <option value="rating">Sort by Rating</option>
+        <option value="passenger">Sort by Passenger</option>
+        <option value="driver">Sort by Driver</option>
+      </select>
+      <button class="sort-btn" (click)="toggleSortOrder()">
+        <i class="fas" [class.fa-sort-amount-up]="sortOrder === 'asc'" [class.fa-sort-amount-down]="sortOrder === 'desc'"></i>
+        {{ sortOrder === 'asc' ? 'Ascending' : 'Descending' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Ratings Table -->
+  <div class="table-container">
+    <table class="ratings-table">
+      <thead>
+        <tr>
+          <th>Rating Info</th>
+          <th>Participants</th>
+          <th>Rating</th>
+          <th>Comment</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rating of filteredRatings" class="rating-row">
+          <td class="rating-info">
+            <div class="rating-id">
+              <strong>{{ rating.ratingId }}</strong>
+            </div>
+            <div class="trip-id">
+              Trip: {{ rating.tripId }}
+            </div>
+          </td>
+          <td class="participants">
+            <div class="participant-item">
+              <i class="fas fa-user"></i>
+              <span>{{ rating.passengerName }}</span>
+            </div>
+            <div class="participant-item">
+              <i class="fas fa-car"></i>
+              <span>{{ rating.driverName }}</span>
+            </div>
+          </td>
+          <td class="rating-cell">
+            <div class="rating-stars">
+              <span class="stars">{{ getRatingStars(rating.rating) }}</span>
+              <span class="rating-value">{{ rating.rating }}/5</span>
+            </div>
+          </td>
+          <td class="comment-cell">
+            <div class="comment-text" [title]="rating.comment">
+              {{ rating.comment }}
+            </div>
+          </td>
+          <td class="type-cell">
+            <span class="type-badge">{{ getRatingTypeText(rating.ratingType) }}</span>
+          </td>
+          <td class="date-cell">
+            {{ rating.createdAt | date:'MMM dd, yyyy HH:mm' }}
+          </td>
+          <td class="actions">
+            <button class="action-btn edit" (click)="openEditModal(rating)" title="Edit Rating">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button 
+              class="action-btn visibility" 
+              [class]="rating.isVisible ? 'visible' : 'hidden'"
+              (click)="toggleRatingVisibility(rating)" 
+              [title]="rating.isVisible ? 'Hide Rating' : 'Show Rating'">
+              <i class="fas" [class.fa-eye]="rating.isVisible" [class.fa-eye-slash]="!rating.isVisible"></i>
+            </button>
+            <button class="action-btn delete" (click)="openDeleteModal(rating)" title="Delete Rating">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div *ngIf="filteredRatings.length === 0" class="no-data">
+      <i class="fas fa-star"></i>
+      <h3>No ratings found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+    </div>
+  </div>
+
+  <!-- Add Rating Modal -->
+  <div class="modal-overlay" *ngIf="showAddModal" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Add New Rating</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="rating-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="text" [(ngModel)]="newRating.tripId" name="tripId" required>
+            </div>
+            <div class="form-group">
+              <label>Rating Type *</label>
+              <select [(ngModel)]="newRating.ratingType" name="ratingType" required>
+                <option value="passenger_to_driver">Passenger → Driver</option>
+                <option value="driver_to_passenger">Driver → Passenger</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="newRating.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="newRating.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Rating *</label>
+            <div class="rating-input">
+              <button 
+                *ngFor="let star of [1,2,3,4,5]" 
+                type="button"
+                class="star-btn"
+                [class.active]="star <= newRating.rating"
+                (click)="newRating.rating = star">
+                ★
+              </button>
+              <span class="rating-display">{{ newRating.rating }}/5</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Comment</label>
+            <textarea [(ngModel)]="newRating.comment" name="comment" rows="4" placeholder="Enter your comment..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-primary" (click)="addRating()">Add Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Rating Modal -->
+  <div class="modal-overlay" *ngIf="showEditModal" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Edit Rating</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="rating-form" *ngIf="selectedRating">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Trip ID *</label>
+              <input type="text" [(ngModel)]="selectedRating.tripId" name="tripId" required>
+            </div>
+            <div class="form-group">
+              <label>Rating Type *</label>
+              <select [(ngModel)]="selectedRating.ratingType" name="ratingType" required>
+                <option value="passenger_to_driver">Passenger → Driver</option>
+                <option value="driver_to_passenger">Driver → Passenger</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Passenger Name *</label>
+              <input type="text" [(ngModel)]="selectedRating.passengerName" name="passengerName" required>
+            </div>
+            <div class="form-group">
+              <label>Driver Name *</label>
+              <input type="text" [(ngModel)]="selectedRating.driverName" name="driverName" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Rating *</label>
+            <div class="rating-input">
+              <button 
+                *ngFor="let star of [1,2,3,4,5]" 
+                type="button"
+                class="star-btn"
+                [class.active]="star <= selectedRating.rating"
+                (click)="selectedRating.rating = star">
+                ★
+              </button>
+              <span class="rating-display">{{ selectedRating.rating }}/5</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Comment</label>
+            <textarea [(ngModel)]="selectedRating.comment" name="comment" rows="4" placeholder="Enter your comment..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-primary" (click)="updateRating()">Update Rating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeModals()">
+    <div class="modal delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Delete Rating</h2>
+        <button class="close-btn" (click)="closeModals()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>Are you sure you want to delete this rating?</p>
+          <p><strong>{{ selectedRating?.ratingId }}</strong> - {{ selectedRating?.passengerName }} → {{ selectedRating?.driverName }}</p>
+          <p class="warning-text">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+        <button class="btn-danger" (click)="deleteRating()">Delete Rating</button>
+      </div>
+    </div>
+  </div>
+</div>

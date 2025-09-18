@@ -1,0 +1,213 @@
+<!-- Driver Dashboard -->
+<div class="driver-dashboard">
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="driver-info">
+        <div class="driver-avatar">
+          <span class="avatar-text">{{ driverName.charAt(0) }}</span>
+        </div>
+        <div class="driver-details">
+          <h1>{{ driverName }}</h1>
+          <div class="driver-stats">
+            <span class="rating">⭐ {{ driverRating }}</span>
+            <span class="rides">{{ totalRides }} rides</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="online-status" [class.online]="onlineStatus" [class.offline]="!onlineStatus">
+          <span class="status-indicator"></span>
+          <span class="status-text">{{ onlineStatus ? 'Online' : 'Offline' }}</span>
+        </div>
+        <button class="toggle-status-btn" (click)="toggleOnlineStatus()">
+          {{ onlineStatus ? 'Go Offline' : 'Go Online' }}
+        </button>
+        <button class="logout-btn" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats Cards -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-content">
+          <h3>Today's Earnings</h3>
+          <p class="stat-value">₹{{ todayEarnings }}</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">🚗</div>
+        <div class="stat-content">
+          <h3>Today's Rides</h3>
+          <p class="stat-value">{{ todayRides }}</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <h3>Weekly Earnings</h3>
+          <p class="stat-value">₹{{ weeklyEarnings }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bookings Section -->
+  <section class="bookings-section">
+    <div class="section-header">
+      <h2>Recent Bookings</h2>
+      <div class="filters">
+        <select [(ngModel)]="statusFilter" (change)="filterBookings()" class="filter-select">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="accepted">Accepted</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        
+        <select [(ngModel)]="vehicleFilter" (change)="filterBookings()" class="filter-select">
+          <option value="all">All Vehicles</option>
+          <option value="auto">Auto Rickshaw</option>
+          <option value="bike">Bike Taxi</option>
+          <option value="car">Car</option>
+          <option value="suv">SUV</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="bookings-list">
+      <div *ngFor="let booking of filteredBookings" class="booking-card" [class.selected]="selectedBooking?.id === booking.id">
+        <div class="booking-header">
+          <div class="booking-id">#{{ booking.id }}</div>
+          <div class="booking-status" [style.background-color]="getStatusColor(booking.status)">
+            {{ getStatusText(booking.status) }}
+          </div>
+        </div>
+        
+        <div class="booking-content">
+          <div class="customer-info">
+            <h4>{{ booking.customerName }}</h4>
+            <p>{{ booking.customerPhone }}</p>
+          </div>
+          
+          <div class="ride-details">
+            <div class="location">
+              <span class="location-icon">📍</span>
+              <span>{{ booking.pickupLocation }}</span>
+            </div>
+            <div class="location">
+              <span class="location-icon">🎯</span>
+              <span>{{ booking.dropoffLocation }}</span>
+            </div>
+          </div>
+          
+          <div class="booking-meta">
+            <div class="vehicle-info">
+              <span class="vehicle-icon">{{ getVehicleIcon(booking.vehicleType) }}</span>
+              <span>{{ booking.vehicleName }}</span>
+            </div>
+            <div class="fare-info">
+              <span class="fare-amount">₹{{ booking.estimatedFare }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="booking-actions">
+          <button class="view-btn" (click)="viewBookingDetails(booking)">View Details</button>
+          
+          <div *ngIf="booking.status === 'pending'" class="action-buttons">
+            <button class="accept-btn" (click)="acceptBooking(booking)">Accept</button>
+            <button class="decline-btn" (click)="cancelBooking(booking)">Decline</button>
+          </div>
+          
+          <div *ngIf="booking.status === 'accepted'" class="action-buttons">
+            <button class="start-btn" (click)="startRide(booking)">Start Ride</button>
+            <button class="cancel-btn" (click)="cancelBooking(booking)">Cancel</button>
+          </div>
+          
+          <div *ngIf="booking.status === 'in-progress'" class="action-buttons">
+            <button class="complete-btn" (click)="completeRide(booking)">Complete Ride</button>
+          </div>
+        </div>
+      </div>
+      
+      <div *ngIf="filteredBookings.length === 0" class="no-bookings">
+        <div class="no-bookings-icon">📋</div>
+        <h3>No bookings found</h3>
+        <p>No bookings match your current filters</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Details Modal -->
+  <div *ngIf="selectedBooking" class="modal-overlay" (click)="closeBookingDetails()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Booking Details - #{{ selectedBooking.id }}</h3>
+        <button class="close-btn" (click)="closeBookingDetails()">×</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="detail-section">
+          <h4>Customer Information</h4>
+          <div class="detail-item">
+            <span class="detail-label">Name:</span>
+            <span class="detail-value">{{ selectedBooking.customerName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Phone:</span>
+            <span class="detail-value">{{ selectedBooking.customerPhone }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-section">
+          <h4>Ride Information</h4>
+          <div class="detail-item">
+            <span class="detail-label">Vehicle:</span>
+            <span class="detail-value">{{ getVehicleIcon(selectedBooking.vehicleType) }} {{ selectedBooking.vehicleName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Pickup:</span>
+            <span class="detail-value">{{ selectedBooking.pickupLocation }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Dropoff:</span>
+            <span class="detail-value">{{ selectedBooking.dropoffLocation }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Distance:</span>
+            <span class="detail-value">{{ selectedBooking.distance }} km</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Duration:</span>
+            <span class="detail-value">{{ selectedBooking.estimatedDuration }} min</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Fare:</span>
+            <span class="detail-value">₹{{ selectedBooking.estimatedFare }}</span>
+          </div>
+        </div>
+        
+        <div class="detail-section">
+          <h4>Booking Status</h4>
+          <div class="status-badge" [style.background-color]="getStatusColor(selectedBooking.status)">
+            {{ getStatusText(selectedBooking.status) }}
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="close-modal-btn" (click)="closeBookingDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
